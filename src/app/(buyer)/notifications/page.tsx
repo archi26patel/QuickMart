@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Bell, BellOff, BellRing, CheckCheck, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { notificationService } from '@/services';
+import { notificationService, resolveNotificationHref } from '@/services';
 import {
   disableDesktopNotifications,
   enableDesktopNotifications,
@@ -139,48 +139,47 @@ export default function BuyerNotificationsPage() {
         />
       ) : (
         <div className="space-y-3">
-          {visibleItems.map((n) => (
-            <NeuCard
-              key={n.id}
-              variant={n.isRead ? 'inset' : 'raised-sm'}
-              padding="md"
-              className={`flex flex-wrap items-center justify-between gap-3 cursor-pointer ${
-                !n.isRead ? 'border-l-4 border-l-[var(--qm-primary)]' : ''
-              }`}
-              onClick={() => {
-                if (!n.isRead) {
-                  notificationService.markAsRead(n.id);
-                  refresh();
-                }
-              }}
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-[var(--qm-text)]">{n.title}</h3>
-                  <NeuBadge tone={n.isRead ? 'neutral' : 'primary'}>{n.type}</NeuBadge>
-                </div>
-                <p className="text-xs text-[var(--qm-text-muted)]">{n.message}</p>
-                <p className="text-[11px] text-[var(--qm-text-muted)]">
-                  {formatRelativeTime(n.createdAt)}
-                </p>
-              </div>
-              {n.linkUrl && (
-                <Link
-                  href={n.linkUrl}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (!n.isRead) {
-                      notificationService.markAsRead(n.id);
-                      refresh();
-                    }
-                  }}
-                  className="neu-btn inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-[12px] text-[var(--qm-primary)]"
+          {visibleItems.map((n) => {
+            const targetHref = resolveNotificationHref(n);
+            return (
+              <Link
+                key={n.id}
+                href={targetHref}
+                onClick={() => {
+                  if (!n.isRead) {
+                    notificationService.markAsRead(n.id);
+                    refresh();
+                  }
+                }}
+                className="group block rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qm-primary)]"
+              >
+                <NeuCard
+                  variant={n.isRead ? 'inset' : 'raised-sm'}
+                  padding="md"
+                  interactive
+                  className={`flex flex-wrap items-center justify-between gap-3 ${
+                    !n.isRead ? 'border-l-4 border-l-[var(--qm-primary)]' : ''
+                  }`}
                 >
-                  View →
-                </Link>
-              )}
-            </NeuCard>
-          ))}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-[var(--qm-text)] group-hover:text-[var(--qm-primary)] transition-colors">
+                        {n.title}
+                      </h3>
+                      <NeuBadge tone={n.isRead ? 'neutral' : 'primary'}>{n.type}</NeuBadge>
+                    </div>
+                    <p className="text-xs text-[var(--qm-text-muted)]">{n.message}</p>
+                    <p className="text-[11px] text-[var(--qm-text-muted)]">
+                      {formatRelativeTime(n.createdAt)}
+                    </p>
+                  </div>
+                  <span className="neu-btn inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-[12px] text-[var(--qm-primary)] shrink-0">
+                    View →
+                  </span>
+                </NeuCard>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

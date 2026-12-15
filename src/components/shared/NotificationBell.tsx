@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Bell, BellOff, BellRing, CheckCheck, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuickMartStore } from '@/store/useQuickMartStore';
-import { notificationService } from '@/services';
+import { notificationService, resolveNotificationHref } from '@/services';
 import {
   disableDesktopNotifications,
   enableDesktopNotifications,
@@ -180,47 +180,43 @@ export function NotificationBell({ roleOverride }: { roleOverride?: UserRole }) 
             </div>
           ) : (
             <div className="space-y-3">
-              {visibleItems.map((n) => (
-                <div
-                  key={n.id}
-                  onClick={() => {
-                    if (!n.isRead) {
-                      notificationService.markAsRead(n.id);
-                      refresh();
-                    }
-                  }}
-                  className={`rounded-[16px] p-3.5 transition-all cursor-pointer ${
-                    n.isRead ? 'neu-inset-sm opacity-80' : 'neu-raised-sm border-l-4 border-l-[var(--qm-primary)]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-bold text-[var(--qm-text)]">{n.title}</p>
-                    <NeuBadge tone={n.isRead ? 'neutral' : 'primary'}>{n.type}</NeuBadge>
-                  </div>
-                  <p className="text-xs text-[var(--qm-text-muted)] mt-1">{n.message}</p>
-                  <div className="flex items-center justify-between mt-2.5">
-                    <span className="text-[11px] text-[var(--qm-text-muted)]">
-                      {formatRelativeTime(n.createdAt)}
-                    </span>
-                    {n.linkUrl && (
-                      <Link
-                        href={n.linkUrl}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!n.isRead) {
-                            notificationService.markAsRead(n.id);
-                            refresh();
-                          }
-                          setOpen(false);
-                        }}
-                        className="text-xs font-semibold text-[var(--qm-primary)] hover:underline"
-                      >
+              {visibleItems.map((n) => {
+                const targetHref = resolveNotificationHref(n);
+                return (
+                  <Link
+                    key={n.id}
+                    href={targetHref}
+                    onClick={() => {
+                      if (!n.isRead) {
+                        notificationService.markAsRead(n.id);
+                        refresh();
+                      }
+                      setOpen(false);
+                    }}
+                    className={`group block rounded-[16px] p-3.5 transition-all cursor-pointer hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qm-primary)] ${
+                      n.isRead
+                        ? 'neu-inset-sm opacity-80 hover:opacity-100'
+                        : 'neu-raised-sm border-l-4 border-l-[var(--qm-primary)] hover:shadow-[var(--qm-shadow-raised-lg)]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-bold text-[var(--qm-text)] group-hover:text-[var(--qm-primary)] transition-colors">
+                        {n.title}
+                      </p>
+                      <NeuBadge tone={n.isRead ? 'neutral' : 'primary'}>{n.type}</NeuBadge>
+                    </div>
+                    <p className="text-xs text-[var(--qm-text-muted)] mt-1">{n.message}</p>
+                    <div className="flex items-center justify-between mt-2.5">
+                      <span className="text-[11px] text-[var(--qm-text-muted)]">
+                        {formatRelativeTime(n.createdAt)}
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--qm-primary)] group-hover:underline">
                         View →
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              ))}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
 

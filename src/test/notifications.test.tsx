@@ -12,6 +12,7 @@ import {
   orderService,
   paymentService,
   productService,
+  resolveNotificationHref,
   sellerService,
   supportService,
   warehouseService,
@@ -20,8 +21,12 @@ import { useQuickMartStore } from '@/store/useQuickMartStore';
 import { NotificationBell } from '@/components/shared/NotificationBell';
 import { StoreProvider } from '@/context/StoreProvider';
 
+const { mockPush } = vi.hoisted(() => ({
+  mockPush: vi.fn(),
+}));
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: mockPush, replace: vi.fn() }),
 }));
 
 vi.mock('next/link', () => ({
@@ -36,7 +41,14 @@ vi.mock('next/link', () => ({
     onClick?: React.MouseEventHandler<HTMLAnchorElement>;
     className?: string;
   }) => (
-    <a href={href} onClick={onClick} className={className}>
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.(e);
+      }}
+      className={className}
+    >
       {children}
     </a>
   ),
@@ -63,13 +75,41 @@ describe('Notifications Pipeline & Bell UI', () => {
     // Crucial: dialog must render into document.body, NOT inside <header>
     expect(container.querySelector('[role="dialog"]')).toBeNull();
     expect(document.body.contains(dialog)).toBe(true);
-    expect(screen.getByText('Pending Seller & Product Approvals')).toBeInTheDocument();
+    const titleEl = screen.getByText('Pending Seller & Product Approvals');
+    expect(titleEl).toBeInTheDocument();
+    expect(titleEl.closest('a')).toHaveAttribute('href', '/admin/sellers');
 
-    fireEvent.click(screen.getByRole('button', { name: /Mark all read/i }));
+    // Clicking the notification text itself marks read, closes drawer, and targets the link
+    fireEvent.click(titleEl);
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByTestId('notification-unread-badge')).toBeNull();
 
+    // Re-open to verify Clear read clears read notifications
+    fireEvent.click(screen.getByRole('button', { name: /Open notifications/i }));
     fireEvent.click(screen.getByRole('button', { name: /Clear read/i }));
     expect(screen.getByText('No notifications yet.')).toBeInTheDocument();
+  });
+
+  it('resolves fallback destinations cleanly when linkUrl is omitted', () => {
+    expect(
+      resolveNotificationHref({
+        recipientRole: 'SELLER',
+        type: 'ORDER',
+        linkUrl: '/seller/orders',
+      })
+    ).toBe('/seller/orders');
+    expect(
+      resolveNotificationHref({
+        recipientRole: 'WAREHOUSE',
+        type: 'INVENTORY',
+      })
+    ).toBe('/warehouse/inventory');
+    expect(
+      resolveNotificationHref({
+        recipientRole: 'BUYER',
+        type: 'SUPPORT',
+      })
+    ).toBe('/tickets');
   });
 
   it('isolates notifications strictly by role and userId across portals', () => {
@@ -194,10 +234,11 @@ describe('Notifications Pipeline & Bell UI', () => {
     ).toBe(true);
   });
 
-  it('surfaces live in-app toast immediately when a new notification arrives for active user', () => {
+  it('surfaces live in-app toast immediately and redirects when toast text is clicked', () => {
     initializeDemoData();
     authService.login('buyer@quickmart.demo', 'demo123', 'BUYER');
-    const toastSpy = vi.spyOn(toast, 'info').mockImplementation(() => '1');
+    mockPush.mockClear();
+    const toastSpy = vi.spyOn(toast, 'info').mockImplementation(() => 'toast-live-1');
 
     render(
       <StoreProvider>
@@ -208,23 +249,38 @@ describe('Notifications Pipeline & Bell UI', () => {
     // Initial mount should not toast pre-existing demo notifications
     expect(toastSpy).not.toHaveBeenCalled();
 
+    let createdId = '';
     act(() => {
-      notificationService.notify({
+      createdId = notificationService.notify({
         recipientUserId: 'usr_buyer_1',
         recipientRole: 'BUYER',
         title: 'Live Dispatch Alert',
         message: 'Your rider Rohan is 2 mins away.',
         type: 'DELIVERY',
         linkUrl: '/orders/ord_2',
-      });
+      }).id;
     });
 
-    expect(toastSpy).toHaveBeenCalledWith(
-      'Live Dispatch Alert',
-      expect.objectContaining({
-        description: 'Your rider Rohan is 2 mins away.',
-      })
+    expect(toastSpy).toHaveBeenCalledTimes(1);
+    const [toastTitleNode, toastOptions] = toastSpy.mock.calls[0];
+    const toastUtils = render(
+      <div>
+        {toastTitleNode as React.ReactNode}
+        {(toastOptions as { description?: React.ReactNode })?.description}
+      </div>
     );
+
+    expect(toastUtils.getByText('Live Dispatch Alert')).toBeInTheDocument();
+    expect(toastUtils.getByText('Your rider Rohan is 2 mins away.')).toBeInTheDocument();
+
+    // Clicking the notification text inside the live toast redirects and marks read
+    fireEvent.click(toastUtils.getByText('Live Dispatch Alert'));
+    expect(mockPush).toHaveBeenCalledWith('/orders/ord_2');
+    expect(
+      notificationService
+        .getForRoleOrUser('BUYER', 'usr_buyer_1')
+        .find((n) => n.id === createdId)?.isRead
+    ).toBe(true);
 
     toastSpy.mockRestore();
   });

@@ -151,7 +151,7 @@ test.describe('QuickMart Unified Data Flow E2E Suite', () => {
     await expect(page.getByText('Queued for Admin refund approval.')).not.toBeVisible();
   });
 
-  test('Notifications: Drawer opens full-viewport & roles receive live notifications', async ({
+  test('Notifications: Drawer opens full-viewport & clicking notification text redirects', async ({
     page,
   }) => {
     await page.goto('/login');
@@ -164,21 +164,23 @@ test.describe('QuickMart Unified Data Flow E2E Suite', () => {
     await page.goto('/checkout');
     await page.getByRole('button', { name: /Confirm & Place Demo Order/i }).click();
     await expect(page).toHaveURL(/\/orders\/ord_/);
+    const orderUrl = page.url();
     const orderNumber = (await page.locator('h1').textContent())?.trim() ?? '';
 
-    // Open Buyer NotificationBell drawer & assert full-height viewport rendering (not clipped to 64px header)
+    // Navigate back to /products, open Buyer NotificationBell drawer & click notification text directly
+    await page.goto('/products');
     await page.getByRole('button', { name: /Open notifications/i }).click();
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
     const box = await drawer.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThan(400);
-    await expect(drawer.getByText(`Order ${orderNumber} Confirmed!`)).toBeVisible();
 
-    await drawer.getByRole('button', { name: /Mark all read/i }).click();
-    await drawer.getByRole('button', { name: /Close drawer/i }).click();
+    await drawer.getByText(`Order ${orderNumber} Confirmed!`).click();
+    await expect(drawer).toBeHidden();
+    await expect(page).toHaveURL(orderUrl);
 
-    // Switch to Admin portal -> verify Admin received the new order notification & full-height drawer
+    // Switch to Admin portal -> click notification text in Admin drawer & verify redirect to /admin/orders
     await page.goto('/admin/login');
     await page.getByRole('button', { name: /One-Click Demo Sign In/i }).click();
     await expect(page).toHaveURL(/\/admin\/dashboard/);
@@ -189,6 +191,9 @@ test.describe('QuickMart Unified Data Flow E2E Suite', () => {
     const adminBox = await adminDrawer.boundingBox();
     expect(adminBox).not.toBeNull();
     expect(adminBox!.height).toBeGreaterThan(400);
-    await expect(adminDrawer.getByText(`New Order Placed: ${orderNumber}`)).toBeVisible();
+
+    await adminDrawer.getByText(`New Order Placed: ${orderNumber}`).click();
+    await expect(adminDrawer).toBeHidden();
+    await expect(page).toHaveURL(/\/admin\/orders/);
   });
 });

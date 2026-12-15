@@ -6,8 +6,30 @@ import { toast } from 'sonner';
 import { initializeDemoData } from '@/lib/seed';
 import { subscribeStorageErrors } from '@/lib/storage';
 import { showDesktopNotification } from '@/lib/utils/desktopNotifications';
-import { notificationService } from '@/services';
+import { notificationService, resolveNotificationHref } from '@/services';
 import { useQuickMartStore } from '@/store/useQuickMartStore';
+
+function ToastTextButton({
+  text,
+  bold = false,
+  onClick,
+}: {
+  text: string;
+  bold?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`block w-full text-left cursor-pointer hover:underline bg-transparent border-0 p-0 ${
+        bold ? 'font-medium' : ''
+      }`}
+    >
+      {text}
+    </button>
+  );
+}
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -72,40 +94,55 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (incoming.length === 0) return;
 
     if (incoming.length > 3) {
-      toast.info(`${incoming.length} new notifications received`, {
-        description: incoming[0].title,
-      });
+      const targetHref = resolveNotificationHref(incoming[0]);
+      const batchToastId = `batch:${incoming[0].id}`;
+      const openBatchTarget = () => {
+        toast.dismiss(batchToastId);
+        router.push(targetHref);
+      };
+      toast.info(
+        <ToastTextButton
+          text={`${incoming.length} new notifications received`}
+          bold
+          onClick={openBatchTarget}
+        />,
+        {
+          id: batchToastId,
+          description: (
+            <ToastTextButton text={incoming[0].title} onClick={openBatchTarget} />
+          ),
+          action: {
+            label: 'View',
+            onClick: openBatchTarget,
+          },
+        }
+      );
       return;
     }
 
     incoming.forEach((n) => {
-      toast.info(n.title, {
-        description: n.message,
-        duration: 5000,
-        action: n.linkUrl
-          ? {
-              label: 'View',
-              onClick: () => {
-                notificationService.markAsRead(n.id);
-                refresh();
-                router.push(n.linkUrl!);
-              },
-            }
-          : undefined,
-      });
+      const targetHref = resolveNotificationHref(n);
+      const openNotification = () => {
+        notificationService.markAsRead(n.id);
+        refresh();
+        toast.dismiss(n.id);
+        router.push(targetHref);
+      };
 
-      showDesktopNotification(
-        n.title,
-        n.message,
-        n.id,
-        n.linkUrl
-          ? () => {
-              notificationService.markAsRead(n.id);
-              refresh();
-              router.push(n.linkUrl!);
-            }
-          : undefined
+      toast.info(
+        <ToastTextButton text={n.title} bold onClick={openNotification} />,
+        {
+          id: n.id,
+          description: <ToastTextButton text={n.message} onClick={openNotification} />,
+          duration: 5000,
+          action: {
+            label: 'View',
+            onClick: openNotification,
+          },
+        }
       );
+
+      showDesktopNotification(n.title, n.message, n.id, openNotification);
     });
   }, [hydrated, revision, session?.role, session?.userId, refresh, router]);
 
