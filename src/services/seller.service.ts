@@ -198,6 +198,22 @@ export const sellerService = {
       requestedAt: now,
     };
     sellersStorage.upsertPayout(payout);
+    const seller = sellersStorage.findById(sellerId);
+    notificationService.notify({
+      recipientRole: 'ADMIN',
+      title: `Payout Requested — ${seller?.storeName ?? sellerId}`,
+      message: `Requested ₹${payout.netAmount} settlement (${payout.referenceId}).`,
+      type: 'SYSTEM',
+      linkUrl: '/admin/commissions',
+    });
+    notificationService.notify({
+      recipientUserId: seller?.userId,
+      recipientRole: 'SELLER',
+      title: `Payout Request Submitted`,
+      message: `₹${payout.netAmount} payout (${payout.referenceId}) is pending settlement.`,
+      type: 'SYSTEM',
+      linkUrl: '/seller/payouts',
+    });
     return { ok: true, payout };
   },
 };

@@ -150,4 +150,45 @@ test.describe('QuickMart Unified Data Flow E2E Suite', () => {
     await expect(page.getByText('Refund confirmed for buyer view.')).toBeVisible();
     await expect(page.getByText('Queued for Admin refund approval.')).not.toBeVisible();
   });
+
+  test('Notifications: Drawer opens full-viewport & roles receive live notifications', async ({
+    page,
+  }) => {
+    await page.goto('/login');
+    await page.getByRole('button', { name: /One-Click Demo Buyer Sign In/i }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // Place an order as logged-in Buyer -> triggers live toast + Buyer/Seller/Warehouse/Admin notifications
+    await page.goto('/products');
+    await page.getByRole('button', { name: 'ADD', exact: true }).first().click();
+    await page.goto('/checkout');
+    await page.getByRole('button', { name: /Confirm & Place Demo Order/i }).click();
+    await expect(page).toHaveURL(/\/orders\/ord_/);
+    const orderNumber = (await page.locator('h1').textContent())?.trim() ?? '';
+
+    // Open Buyer NotificationBell drawer & assert full-height viewport rendering (not clipped to 64px header)
+    await page.getByRole('button', { name: /Open notifications/i }).click();
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    const box = await drawer.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.height).toBeGreaterThan(400);
+    await expect(drawer.getByText(`Order ${orderNumber} Confirmed!`)).toBeVisible();
+
+    await drawer.getByRole('button', { name: /Mark all read/i }).click();
+    await drawer.getByRole('button', { name: /Close drawer/i }).click();
+
+    // Switch to Admin portal -> verify Admin received the new order notification & full-height drawer
+    await page.goto('/admin/login');
+    await page.getByRole('button', { name: /One-Click Demo Sign In/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard/);
+
+    await page.getByRole('button', { name: /Open notifications/i }).click();
+    const adminDrawer = page.getByRole('dialog');
+    await expect(adminDrawer).toBeVisible();
+    const adminBox = await adminDrawer.boundingBox();
+    expect(adminBox).not.toBeNull();
+    expect(adminBox!.height).toBeGreaterThan(400);
+    await expect(adminDrawer.getByText(`New Order Placed: ${orderNumber}`)).toBeVisible();
+  });
 });

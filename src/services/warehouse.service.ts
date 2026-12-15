@@ -98,6 +98,13 @@ export const warehouseService = {
       createdAt: new Date().toISOString(),
     };
     warehouseStorage.upsertTransfer(transfer);
+    notificationService.notify({
+      recipientRole: 'WAREHOUSE',
+      title: `Stock Transfer Requested`,
+      message: `${input.quantity} unit(s) scheduled for transfer (${input.fromWarehouseId} → ${input.toWarehouseId}).`,
+      type: 'INVENTORY',
+      linkUrl: '/warehouse/transfers',
+    });
     return { ok: true, transfer };
   },
 
@@ -176,6 +183,20 @@ export const warehouseService = {
       ...trf,
       status: 'COMPLETED',
       completedAt: new Date().toISOString(),
+    });
+    notificationService.notify({
+      recipientRole: 'WAREHOUSE',
+      title: `Stock Transfer Completed`,
+      message: `Transferred ${trf.quantity} unit(s) to ${trf.toWarehouseId}.`,
+      type: 'INVENTORY',
+      linkUrl: '/warehouse/transfers',
+    });
+    notificationService.notify({
+      recipientRole: 'ADMIN',
+      title: `Stock Transfer Completed`,
+      message: `${trf.quantity} unit(s) moved (${trf.fromWarehouseId} → ${trf.toWarehouseId}).`,
+      type: 'INVENTORY',
+      linkUrl: '/admin/inventory',
     });
     return { ok: true };
   },

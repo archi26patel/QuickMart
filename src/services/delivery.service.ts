@@ -50,6 +50,14 @@ export const deliveryService = {
       linkUrl: '/delivery/tasks',
     });
 
+    notificationService.notify({
+      recipientRole: 'WAREHOUSE',
+      title: `Rider Assigned: ${res.order?.orderNumber}`,
+      message: `${partner.name} (${partner.vehicleNumber}) will arrive for pickup.`,
+      type: 'DELIVERY',
+      linkUrl: '/warehouse/packing',
+    });
+
     return { ok: true };
   },
 
@@ -173,6 +181,15 @@ export const deliveryService = {
       totalEarnings: p.totalEarnings + deliveryFeeEarned,
       incentivesEarned: p.incentivesEarned + incentive,
     }));
+
+    notificationService.notify({
+      recipientUserId: partner.userId,
+      recipientRole: 'DELIVERY',
+      title: `Payout Credited — ${order.orderNumber}`,
+      message: `Earned ₹${deliveryFeeEarned}${incentive > 0 ? ` + ₹${incentive} high-value incentive` : ''} for delivering ${order.orderNumber}.`,
+      type: 'DELIVERY',
+      linkUrl: '/delivery/earnings',
+    });
 
     return { ok: true };
   },

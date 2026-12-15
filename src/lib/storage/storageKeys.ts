@@ -27,6 +27,7 @@ export const STORAGE_KEYS = {
   NOTIFICATIONS: 'quickmart_notifications',
   SETTINGS: 'quickmart_settings',
   AUDIT_LOGS: 'quickmart_audit_logs',
+  DESKTOP_NOTIFICATIONS: 'quickmart_desktop_notifications',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

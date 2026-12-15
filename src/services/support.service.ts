@@ -80,6 +80,17 @@ export const supportService = {
       linkUrl: '/support/tickets',
     });
 
+    if (input.senderRole === 'SUPPORT') {
+      notificationService.notify({
+        recipientUserId: ticket.customerId,
+        recipientRole: 'BUYER',
+        title: `Support Ticket Opened: ${ticket.ticketNumber}`,
+        message: `${ticket.subject}`,
+        type: 'SUPPORT',
+        linkUrl: '/tickets',
+      });
+    }
+
     return ticket;
   },
 
@@ -137,11 +148,22 @@ export const supportService = {
   },
 
   updateStatus(ticketId: string, status: TicketStatus): SupportTicket | null {
-    return supportStorage.update(ticketId, (t) => ({
+    const updated = supportStorage.update(ticketId, (t) => ({
       ...t,
       status,
       updatedAt: new Date().toISOString(),
     }));
+    if (updated) {
+      notificationService.notify({
+        recipientUserId: updated.customerId,
+        recipientRole: 'BUYER',
+        title: `Ticket ${updated.ticketNumber}: ${status.replace('_', ' ')}`,
+        message: `"${updated.subject}" status updated to ${status.replace('_', ' ')}.`,
+        type: 'SUPPORT',
+        linkUrl: '/tickets',
+      });
+    }
+    return updated;
   },
 
   updatePriority(ticketId: string, priority: TicketPriority): SupportTicket | null {

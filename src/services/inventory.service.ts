@@ -1,4 +1,4 @@
-import { generateId, inventoryStorage, productsStorage } from '@/lib/storage';
+import { generateId, inventoryStorage, productsStorage, sellersStorage } from '@/lib/storage';
 import { notificationService } from './notification.service';
 import type { InventoryRecord, StockMovement, StockMovementType, UserRole } from '@/types';
 
@@ -182,13 +182,26 @@ export const inventoryService = {
 
     if (nextAvailable <= record.reorderThreshold) {
       const product = productsStorage.findById(record.productId);
+      const seller = sellersStorage.findById(record.sellerId);
+      const alertTitle = nextAvailable === 0 ? 'Out of Stock Alert' : 'Low Stock Alert';
+      const alertMessage = `${product?.name ?? record.productId} has ${nextAvailable} unit(s) remaining.`;
       notificationService.notify({
         recipientRole: 'WAREHOUSE',
-        title: nextAvailable === 0 ? 'Out of Stock Alert' : 'Low Stock Alert',
-        message: `${product?.name ?? record.productId} has ${nextAvailable} unit(s) remaining.`,
+        title: alertTitle,
+        message: alertMessage,
         type: 'INVENTORY',
         linkUrl: '/warehouse/inventory',
       });
+      if (seller?.userId) {
+        notificationService.notify({
+          recipientUserId: seller.userId,
+          recipientRole: 'SELLER',
+          title: alertTitle,
+          message: alertMessage,
+          type: 'INVENTORY',
+          linkUrl: '/seller/inventory',
+        });
+      }
     }
 
     return { ok: true, record: updated };

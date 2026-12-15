@@ -77,6 +77,14 @@ export const authService = {
       loggedInAt: now,
     };
     usersStorage.setSession(session);
+    notificationService.notify({
+      recipientUserId: user.id,
+      recipientRole: 'BUYER',
+      title: `Welcome to QuickMart, ${user.name}!`,
+      message: 'Your demo buyer account is ready. Browse fresh groceries & daily essentials.',
+      type: 'SYSTEM',
+      linkUrl: '/products',
+    });
     return { ok: true, session };
   },
 
@@ -142,6 +150,15 @@ export const authService = {
       message: `${seller.storeName} (${seller.ownerName}) registered and awaits onboarding/approval.`,
       type: 'APPROVAL',
       linkUrl: '/admin/sellers',
+    });
+
+    notificationService.notify({
+      recipientUserId: userId,
+      recipientRole: 'SELLER',
+      title: `Seller Store Created: ${seller.storeName}`,
+      message: 'Complete demo KYC onboarding so Admin can review and activate your store.',
+      type: 'APPROVAL',
+      linkUrl: '/seller/onboarding',
     });
 
     const session: DemoSession = {

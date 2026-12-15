@@ -1,14 +1,24 @@
 import { auditStorage, notificationsStorage, generateId } from '@/lib/storage';
 import type { AppNotification, AuditLog, UserRole } from '@/types';
 
+function matchesRecipient(
+  n: AppNotification,
+  role?: UserRole,
+  userId?: string
+): boolean {
+  if (userId && n.recipientUserId === userId) {
+    return !role || !n.recipientRole || n.recipientRole === role;
+  }
+  if (role && n.recipientRole === role && !n.recipientUserId) {
+    return true;
+  }
+  return false;
+}
+
 export const notificationService = {
   getForRoleOrUser(role?: UserRole, userId?: string): AppNotification[] {
     const all = notificationsStorage.getAll();
-    return all.filter((n) => {
-      if (userId && n.recipientUserId === userId) return true;
-      if (role && n.recipientRole === role && !n.recipientUserId) return true;
-      return false;
-    });
+    return all.filter((n) => matchesRecipient(n, role, userId));
   },
 
   getAll(): AppNotification[] {
@@ -32,12 +42,15 @@ export const notificationService = {
 
   markAllAsRead(role?: UserRole, userId?: string): void {
     const all = notificationsStorage.getAll();
-    const next = all.map((n) => {
-      const matches =
-        (userId && n.recipientUserId === userId) ||
-        (role && n.recipientRole === role && !n.recipientUserId);
-      return matches ? { ...n, isRead: true } : n;
-    });
+    const next = all.map((n) =>
+      matchesRecipient(n, role, userId) ? { ...n, isRead: true } : n
+    );
+    notificationsStorage.saveAll(next);
+  },
+
+  clearRead(role?: UserRole, userId?: string): void {
+    const all = notificationsStorage.getAll();
+    const next = all.filter((n) => !(n.isRead && matchesRecipient(n, role, userId)));
     notificationsStorage.saveAll(next);
   },
 

@@ -63,6 +63,21 @@ export const paymentService = {
       paymentStatus: 'REFUND_PENDING',
       updatedAt: now,
     }));
+    notificationService.notify({
+      recipientRole: 'ADMIN',
+      title: `New Refund Request — ${order.orderNumber}`,
+      message: `₹${requestedAmount} (${input.type.replace('_', ' ')}): ${input.reason}`,
+      type: 'REFUND',
+      linkUrl: '/admin/refunds',
+    });
+    notificationService.notify({
+      recipientUserId: order.customerId,
+      recipientRole: 'BUYER',
+      title: `Refund Initiated for ${order.orderNumber}`,
+      message: `₹${requestedAmount} refund request is queued for Admin approval.`,
+      type: 'REFUND',
+      linkUrl: `/orders/${order.id}`,
+    });
     return { ok: true, refund };
   },
 
@@ -150,6 +165,14 @@ export const paymentService = {
       linkUrl: `/orders/${refund.orderId}`,
     });
 
+    notificationService.notify({
+      recipientRole: 'SUPPORT',
+      title: `Refund Processed: ${refund.orderNumber}`,
+      message: `₹${refund.amount} approved by ${adminName}.`,
+      type: 'REFUND',
+      linkUrl: '/support/refunds',
+    });
+
     notificationService.logAudit({
       actorId: adminId,
       actorName: adminName,
@@ -186,6 +209,23 @@ export const paymentService = {
         updatedAt: new Date().toISOString(),
       }));
     }
+
+    notificationService.notify({
+      recipientUserId: updated.customerId,
+      recipientRole: 'BUYER',
+      title: `Refund Update for ${updated.orderNumber}`,
+      message: `Your refund request was rejected: ${note}`,
+      type: 'REFUND',
+      linkUrl: `/orders/${updated.orderId}`,
+    });
+
+    notificationService.notify({
+      recipientRole: 'SUPPORT',
+      title: `Refund Rejected: ${updated.orderNumber}`,
+      message: `${note}`,
+      type: 'REFUND',
+      linkUrl: '/support/refunds',
+    });
 
     notificationService.logAudit({
       actorId: adminId,

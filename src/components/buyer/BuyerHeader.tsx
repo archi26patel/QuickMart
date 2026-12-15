@@ -104,7 +104,7 @@ export function BuyerHeader() {
               </NeuButton>
             </Link>
 
-            {session && <NotificationBell roleOverride="BUYER" />}
+            <NotificationBell roleOverride={session?.role ?? 'BUYER'} />
 
             <Link href={session ? '/account' : '/login'}>
               <NeuButton size="sm" variant="default" className="hidden sm:inline-flex">

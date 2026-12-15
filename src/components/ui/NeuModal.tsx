@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { X, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { NeuButton } from './NeuButton';
@@ -22,16 +23,27 @@ export function NeuModal({
   size = 'md',
   children,
 }: NeuModalProps) {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   React.useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const sizeClass = {
     sm: 'max-w-md',
@@ -40,9 +52,9 @@ export function NeuModal({
     xl: 'max-w-4xl',
   }[size];
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
@@ -75,7 +87,8 @@ export function NeuModal({
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -94,18 +107,29 @@ export function NeuDrawer({
   side = 'right',
   children,
 }: NeuDrawerProps) {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   React.useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex bg-slate-950/45 backdrop-blur-xs"
       role="dialog"
@@ -114,20 +138,21 @@ export function NeuDrawer({
     >
       <div
         className={cn(
-          'neu-raised-lg h-full w-full max-w-md flex flex-col p-5 overflow-y-auto',
+          'neu-raised-lg h-full w-full max-w-md flex flex-col p-5 overflow-hidden',
           side === 'right' ? 'ml-auto rounded-l-[24px]' : 'mr-auto rounded-r-[24px]'
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--qm-border-subtle)]">
+        <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--qm-border-subtle)] shrink-0">
           <h2 className="text-lg font-bold text-[var(--qm-text)]">{title ?? 'Panel'}</h2>
           <NeuButton size="icon" variant="ghost" aria-label="Close drawer" onClick={onClose}>
             <X className="h-4 w-4" />
           </NeuButton>
         </div>
-        <div className="flex-1 overflow-y-auto">{children}</div>
+        <div className="flex-1 overflow-y-auto pr-1">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

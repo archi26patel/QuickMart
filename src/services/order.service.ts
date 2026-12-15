@@ -1,7 +1,9 @@
 import {
+  deliveryStorage,
   generateId,
   ordersStorage,
   paymentsStorage,
+  sellersStorage,
 } from '@/lib/storage';
 import { inventoryService } from './inventory.service';
 import { notificationService } from './notification.service';
@@ -191,13 +193,86 @@ export const orderService = {
       linkUrl: `/orders/${updated.id}`,
     });
 
-    if (nextStatus === 'ACCEPTED' || nextStatus === 'PROCESSING') {
+    if (nextStatus === 'ACCEPTED' || nextStatus === 'PROCESSING' || nextStatus === 'PICKING') {
       notificationService.notify({
         recipientRole: 'WAREHOUSE',
-        title: `Order ${updated.orderNumber} Ready for Picking`,
+        title:
+          nextStatus === 'PICKING'
+            ? `Order ${updated.orderNumber} In Picking Queue`
+            : `Order ${updated.orderNumber} Ready for Picking`,
         message: `${updated.items.length} item(s) queued for dark store picking.`,
         type: 'ORDER',
         linkUrl: '/warehouse/picking',
+      });
+    }
+
+    if (nextStatus === 'CANCELLED') {
+      updated.sellerIds.forEach((sid) => {
+        const seller = sellersStorage.findById(sid);
+        notificationService.notify({
+          recipientUserId: seller?.userId,
+          recipientRole: 'SELLER',
+          title: `Order ${updated.orderNumber} Cancelled`,
+          message: options?.cancellationReason ?? 'Order was cancelled and stock released.',
+          type: 'ORDER',
+          linkUrl: '/seller/orders',
+        });
+      });
+      notificationService.notify({
+        recipientRole: 'WAREHOUSE',
+        title: `Order ${updated.orderNumber} Cancelled`,
+        message: 'Picking/packing cancelled and reserved inventory released.',
+        type: 'ORDER',
+        linkUrl: '/warehouse/orders',
+      });
+      notificationService.notify({
+        recipientRole: 'ADMIN',
+        title: `Order ${updated.orderNumber} Cancelled`,
+        message: options?.cancellationReason ?? `Cancelled by ${actor.role}.`,
+        type: 'ORDER',
+        linkUrl: '/admin/orders',
+      });
+      if (order.deliveryPartnerId) {
+        const partner = deliveryStorage.findById(order.deliveryPartnerId);
+        notificationService.notify({
+          recipientUserId: partner?.userId,
+          recipientRole: 'DELIVERY',
+          title: `Delivery Cancelled: ${updated.orderNumber}`,
+          message: 'Assigned order was cancelled.',
+          type: 'DELIVERY',
+          linkUrl: '/delivery/tasks',
+        });
+      }
+    }
+
+    if (nextStatus === 'DELIVERED') {
+      updated.sellerIds.forEach((sid) => {
+        const seller = sellersStorage.findById(sid);
+        notificationService.notify({
+          recipientUserId: seller?.userId,
+          recipientRole: 'SELLER',
+          title: `Order ${updated.orderNumber} Delivered`,
+          message: `Customer ${updated.customerName} received the order.`,
+          type: 'ORDER',
+          linkUrl: '/seller/orders',
+        });
+      });
+    }
+
+    if (nextStatus === 'READY_FOR_PICKUP' && previousStatus === 'ASSIGNED') {
+      notificationService.notify({
+        recipientRole: 'ADMIN',
+        title: `Rider Unassigned: ${updated.orderNumber}`,
+        message: options?.note ?? 'Order returned to Ready for Pickup pool.',
+        type: 'DELIVERY',
+        linkUrl: '/admin/orders',
+      });
+      notificationService.notify({
+        recipientRole: 'WAREHOUSE',
+        title: `Awaiting New Rider: ${updated.orderNumber}`,
+        message: options?.note ?? 'Previous rider unassigned; order staged at bay.',
+        type: 'DELIVERY',
+        linkUrl: '/warehouse/packing',
       });
     }
 
@@ -286,6 +361,21 @@ export const orderService = {
           updatedAt: now,
         });
       }
+      notificationService.notify({
+        recipientUserId: order.customerId,
+        recipientRole: 'BUYER',
+        title: `Partial Cancellation — ${order.orderNumber}`,
+        message: `${groups[sellerId].sellerName} cancelled their items${note ? `: ${note}` : '.'}`,
+        type: 'ORDER',
+        linkUrl: `/orders/${order.id}`,
+      });
+      notificationService.notify({
+        recipientRole: 'ADMIN',
+        title: `Seller Partial Cancellation — ${order.orderNumber}`,
+        message: `${groups[sellerId].sellerName} cancelled their items.`,
+        type: 'ORDER',
+        linkUrl: '/admin/orders',
+      });
     }
 
     // Derive parent order transition cleanly from seller fulfillment progress
@@ -311,6 +401,17 @@ export const orderService = {
     if (everyAcceptedOrHigher && latestOrder.status === 'CONFIRMED') {
       return this.transitionOrder(orderId, 'ACCEPTED', actor, {
         note: note ?? `Accepted by ${groups[sellerId].sellerName}`,
+      });
+    }
+
+    if (nextSellerStatus !== 'CANCELLED') {
+      notificationService.notify({
+        recipientUserId: order.customerId,
+        recipientRole: 'BUYER',
+        title: `Seller Update — ${order.orderNumber}`,
+        message: `${groups[sellerId].sellerName} marked their items ${nextSellerStatus.toLowerCase()}.`,
+        type: 'ORDER',
+        linkUrl: `/orders/${order.id}`,
       });
     }
 
@@ -353,6 +454,25 @@ export const orderService = {
         status: 'PENDING',
         createdAt: now,
         updatedAt: now,
+      });
+      notificationService.notify({
+        recipientUserId: order.customerId,
+        recipientRole: 'BUYER',
+        title: `${isReplacement ? 'Replacement' : 'Return'} Request Submitted`,
+        message: `Your request for ${order.orderNumber} is pending Admin review.`,
+        type: 'REFUND',
+        linkUrl: `/orders/${order.id}`,
+      });
+      order.sellerIds.forEach((sid) => {
+        const seller = sellersStorage.findById(sid);
+        notificationService.notify({
+          recipientUserId: seller?.userId,
+          recipientRole: 'SELLER',
+          title: `${isReplacement ? 'Replacement' : 'Return'} Requested — ${order.orderNumber}`,
+          message: `${order.customerName}: ${reason}`,
+          type: 'REFUND',
+          linkUrl: '/seller/orders',
+        });
       });
       notificationService.notify({
         recipientRole: 'ADMIN',
