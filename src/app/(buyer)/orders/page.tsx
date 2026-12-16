@@ -90,7 +90,7 @@ export default function BuyerOrdersPage() {
             <NeuCard key={order.id} variant="raised-sm" padding="md" className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--qm-border-subtle)]">
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-mono font-extrabold text-sm text-[var(--qm-text)]">
                       {order.orderNumber}
                     </span>
@@ -110,7 +110,7 @@ export default function BuyerOrdersPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-2 overflow-x-auto">
+                <div className="w-full md:w-auto flex items-center gap-2 overflow-x-auto pb-1">
                   {order.items.slice(0, 4).map((item) => (
                     <div
                       key={item.productId}
@@ -128,7 +128,7 @@ export default function BuyerOrdersPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <NeuButton
                     size="sm"
                     variant="default"

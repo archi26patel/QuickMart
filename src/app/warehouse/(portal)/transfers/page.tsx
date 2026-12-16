@@ -115,7 +115,7 @@ export default function WarehouseTransfersPage() {
               <option key={p.id} value={p.id}>{p.name} (Stock: {p.stock})</option>
             ))}
           </NeuSelect>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuSelect label="From Hub" value={form.fromWarehouseId} onChange={(e) => setForm({ ...form, fromWarehouseId: e.target.value })}>
               {warehouses.map((w) => (
                 <option key={w.id} value={w.id}>{w.name}</option>

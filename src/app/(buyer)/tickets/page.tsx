@@ -127,7 +127,7 @@ export default function BuyerSupportTicketsPage() {
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 space-y-2.5">
+          <div className="lg:col-span-4 space-y-2.5 max-h-60 lg:max-h-[540px] overflow-y-auto pr-1">
             {tickets.map((t) => (
               <button
                 key={t.id}
@@ -159,8 +159,8 @@ export default function BuyerSupportTicketsPage() {
 
           <div className="lg:col-span-8">
             {activeTicket && (
-              <NeuCard variant="raised" padding="md" className="flex flex-col h-[480px]">
-                <div className="pb-3 mb-3 border-b border-[var(--qm-border-subtle)] flex items-center justify-between gap-2">
+              <NeuCard variant="raised" padding="md" className="flex flex-col min-h-[380px] h-[65dvh] max-h-[540px]">
+                <div className="pb-3 mb-3 border-b border-[var(--qm-border-subtle)] flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-extrabold">{activeTicket.subject}</h2>
                     <p className="text-xs text-[var(--qm-text-muted)]">

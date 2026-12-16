@@ -2,7 +2,7 @@
 
 import { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Filter, RotateCcw, Search } from 'lucide-react';
+import { ChevronDown, ChevronUp, Filter, RotateCcw, Search } from 'lucide-react';
 import { categoryService, productService } from '@/services';
 import { useQuickMartStore } from '@/store/useQuickMartStore';
 import { ProductCard } from '@/components/buyer/ProductCard';
@@ -32,6 +32,7 @@ function CatalogContent({ fixedCategorySlug }: { fixedCategorySlug?: string }) {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState(initialSort);
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const categories = categoryService.getAll(true);
   const allCatalog = productService.getBuyerCatalog();
@@ -84,6 +85,14 @@ function CatalogContent({ fixedCategorySlug }: { fixedCategorySlug?: string }) {
     );
   };
 
+  const activeFilterCount =
+    (search.trim() ? 1 : 0) +
+    (!fixedCategorySlug && categorySlug ? 1 : 0) +
+    selectedBrands.length +
+    (maxPrice < 1000 ? 1 : 0) +
+    (minRating > 0 ? 1 : 0) +
+    (inStockOnly ? 1 : 0);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -98,8 +107,21 @@ function CatalogContent({ fixedCategorySlug }: { fixedCategorySlug?: string }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="w-48">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
+          <NeuButton
+            type="button"
+            variant={filtersOpen || activeFilterCount > 0 ? 'secondary' : 'default'}
+            size="sm"
+            onClick={() => setFiltersOpen((v) => !v)}
+            aria-expanded={filtersOpen}
+            className="lg:hidden h-11 shrink-0"
+          >
+            <Filter className="h-4 w-4" />
+            <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+            {filtersOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </NeuButton>
+
+          <div className="flex-1 sm:flex-none sm:w-48">
             <NeuSelect
               aria-label="Sort products"
               value={sortBy}
@@ -119,8 +141,8 @@ function CatalogContent({ fixedCategorySlug }: { fixedCategorySlug?: string }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Filter Sidebar */}
-        <aside className="lg:col-span-3">
+        {/* Filter Sidebar (Collapsible below lg, always shown on lg+) */}
+        <aside className={filtersOpen ? 'block lg:col-span-3' : 'hidden lg:block lg:col-span-3'}>
           <NeuCard variant="raised" padding="md" className="space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold text-[var(--qm-text)] flex items-center gap-2">
@@ -251,14 +273,14 @@ function CatalogContent({ fixedCategorySlug }: { fixedCategorySlug?: string }) {
             />
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
                 {result.items.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
 
               {result.totalPages > 1 && (
-                <div className="flex items-center justify-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <NeuButton
                     size="sm"
                     disabled={page <= 1}

@@ -51,7 +51,7 @@ export default function WarehouseInventoryPage() {
             Adjust dark store inventory with strict negative-stock prevention.
           </p>
         </div>
-        <div className="w-48">
+        <div className="w-full sm:w-48">
           <NeuSelect value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="ALL">All SKUs</option>
             <option value="LOW">Low Stock Alerts</option>

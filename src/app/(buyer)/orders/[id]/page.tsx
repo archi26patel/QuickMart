@@ -132,7 +132,7 @@ export default function BuyerOrderDetailPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to My Orders
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-extrabold font-mono text-[var(--qm-text)]">
               {order.orderNumber}
             </h1>
@@ -211,7 +211,7 @@ export default function BuyerOrderDetailPage() {
               {order.items.map((item) => (
                 <div
                   key={item.productId}
-                  className="neu-inset-sm rounded-[14px] p-3 flex items-center justify-between gap-3"
+                  className="neu-inset-sm rounded-[14px] p-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <img
@@ -338,7 +338,7 @@ export default function BuyerOrderDetailPage() {
         title="Request Return or Replacement"
       >
         <form onSubmit={handleReturnSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setIsReplacement(false)}
@@ -378,36 +378,38 @@ export default function BuyerOrderDetailPage() {
         size="lg"
       >
         <div className="space-y-4 text-xs">
-          <div className="flex justify-between pb-3 border-b border-[var(--qm-border-subtle)]">
+          <div className="flex flex-wrap justify-between gap-2 pb-3 border-b border-[var(--qm-border-subtle)]">
             <div>
               <p className="font-extrabold text-sm text-[var(--qm-text)]">QuickMart Marketplace</p>
               <p className="text-[var(--qm-text-muted)]">Demo Invoice · Not a real GST tax document</p>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="font-mono font-bold">{order.orderNumber}</p>
               <p className="text-[var(--qm-text-muted)]">{formatDateTime(order.createdAt)}</p>
             </div>
           </div>
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-[var(--qm-border-subtle)] text-[var(--qm-text-muted)]">
-                <th className="py-2">Item</th>
-                <th className="py-2 text-right">Qty</th>
-                <th className="py-2 text-right">Rate</th>
-                <th className="py-2 text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {order.items.map((item) => (
-                <tr key={item.productId} className="border-b border-[var(--qm-border-subtle)]/50">
-                  <td className="py-2 font-medium">{item.productName} ({item.unit})</td>
-                  <td className="py-2 text-right">{item.quantity}</td>
-                  <td className="py-2 text-right">{formatINR(item.unitPrice)}</td>
-                  <td className="py-2 text-right font-bold">{formatINR(item.lineTotal)}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px] text-left">
+              <thead>
+                <tr className="border-b border-[var(--qm-border-subtle)] text-[var(--qm-text-muted)]">
+                  <th className="py-2 pr-3">Item</th>
+                  <th className="py-2 px-2 text-right">Qty</th>
+                  <th className="py-2 px-2 text-right">Rate</th>
+                  <th className="py-2 pl-2 text-right">Amount</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {order.items.map((item) => (
+                  <tr key={item.productId} className="border-b border-[var(--qm-border-subtle)]/50">
+                    <td className="py-2 pr-3 font-medium">{item.productName} ({item.unit})</td>
+                    <td className="py-2 px-2 text-right">{item.quantity}</td>
+                    <td className="py-2 px-2 text-right">{formatINR(item.unitPrice)}</td>
+                    <td className="py-2 pl-2 text-right font-bold">{formatINR(item.lineTotal)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <div className="flex justify-between font-extrabold text-sm pt-2">
             <span>Grand Total ({order.paymentMethod.replace('_DEMO', ' Demo')})</span>
             <span>{formatINR(order.totalAmount)}</span>

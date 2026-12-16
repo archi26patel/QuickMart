@@ -153,11 +153,11 @@ export default function AdminDeliveryPartnersPage() {
       <NeuModal open={open} onClose={() => setOpen(false)} title="Add Delivery Partner">
         <form onSubmit={handleAdd} className="space-y-3.5">
           <NeuInput label="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
             <NeuInput label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuSelect
               label="Vehicle Type"
               value={form.vehicleType}

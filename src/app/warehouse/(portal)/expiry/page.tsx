@@ -24,7 +24,7 @@ export default function WarehouseExpiryPage() {
             Monitor perishable grocery batches approaching shelf-life expiry.
           </p>
         </div>
-        <div className="w-48">
+        <div className="w-full sm:w-48">
           <NeuSelect value={String(windowDays)} onChange={(e) => setWindowDays(Number(e.target.value))}>
             <option value="7">Expiring within 7 days</option>
             <option value="21">Expiring within 21 days</option>

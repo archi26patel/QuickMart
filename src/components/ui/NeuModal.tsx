@@ -54,14 +54,14 @@ export function NeuModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
         className={cn(
-          'neu-raised-lg w-full rounded-[24px] p-6 max-h-[90vh] overflow-y-auto',
+          'neu-raised-lg w-full rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 max-h-[90dvh] overflow-y-auto',
           sizeClass
         )}
         onClick={(e) => e.stopPropagation()}
@@ -138,7 +138,7 @@ export function NeuDrawer({
     >
       <div
         className={cn(
-          'neu-raised-lg h-full w-full max-w-md flex flex-col p-5 overflow-hidden',
+          'neu-raised-lg h-dvh w-full max-w-[92vw] sm:max-w-md flex flex-col p-4 sm:p-5 overflow-hidden',
           side === 'right' ? 'ml-auto rounded-l-[24px]' : 'mr-auto rounded-r-[24px]'
         )}
         onClick={(e) => e.stopPropagation()}

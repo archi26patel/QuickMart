@@ -100,15 +100,15 @@ export default function AdminReportsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="w-36">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <div className="w-full sm:w-36">
             <NeuSelect value={String(days)} onChange={(e) => setDays(Number(e.target.value))}>
               <option value="0">All Time</option>
               <option value="7">Last 7 Days</option>
               <option value="30">Last 30 Days</option>
             </NeuSelect>
           </div>
-          <div className="w-48">
+          <div className="w-full sm:w-48">
             <NeuSelect value={tab} onChange={(e) => setTab(e.target.value as ReportTab)}>
               <option value="ORDERS">Orders Report</option>
               <option value="SELLERS">Sellers Report</option>
@@ -116,7 +116,7 @@ export default function AdminReportsPage() {
               <option value="PAYMENTS">Payments Report</option>
             </NeuSelect>
           </div>
-          <NeuButton variant="primary" onClick={handleExport}>
+          <NeuButton variant="primary" onClick={handleExport} className="w-full sm:w-auto">
             <Download className="h-4 w-4" /> Export CSV
           </NeuButton>
         </div>

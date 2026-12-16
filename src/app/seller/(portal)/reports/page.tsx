@@ -57,8 +57,8 @@ export default function SellerReportsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="w-44">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <div className="w-full sm:w-44">
             <NeuSelect
               value={reportType}
               onChange={(e) => setReportType(e.target.value as 'ORDERS' | 'PRODUCTS')}
@@ -67,7 +67,7 @@ export default function SellerReportsPage() {
               <option value="PRODUCTS">Inventory &amp; Products</option>
             </NeuSelect>
           </div>
-          <NeuButton variant="primary" onClick={handleExport}>
+          <NeuButton variant="primary" onClick={handleExport} className="w-full sm:w-auto">
             <Download className="h-4 w-4" /> Export CSV
           </NeuButton>
         </div>

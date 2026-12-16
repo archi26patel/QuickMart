@@ -38,6 +38,20 @@ export function PortalShell({
   const session = useQuickMartStore((s) => s.session);
   const refresh = useQuickMartStore((s) => s.refresh);
 
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
+
   const handleLogout = () => {
     authService.logout();
     refresh();
@@ -74,7 +88,7 @@ export function PortalShell({
   return (
     <div className="min-h-screen flex bg-[var(--qm-bg)] text-[var(--qm-text)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-68 shrink-0 p-4 border-r border-[var(--qm-border-subtle)]">
+      <aside className="hidden lg:flex lg:flex-col w-64 xl:w-68 shrink-0 p-4 border-r border-[var(--qm-border-subtle)]">
         <div className="neu-raised rounded-[24px] p-4 flex flex-col h-full">
           <div className="pb-4 mb-4 border-b border-[var(--qm-border-subtle)]">
             <QuickMartLogo href={navItems[0]?.href ?? '/'} subtitle={portalTitle} />
@@ -97,19 +111,27 @@ export function PortalShell({
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/45 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${portalTitle} menu`}
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="neu-raised-lg w-72 h-full p-4 flex flex-col rounded-r-[24px]"
+            className="neu-raised-lg w-72 max-w-[85vw] h-dvh p-4 flex flex-col rounded-r-[24px]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--qm-border-subtle)]">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--qm-border-subtle)] shrink-0">
               <QuickMartLogo href={navItems[0]?.href ?? '/'} subtitle={portalTitle} />
-              <NeuButton size="icon" variant="ghost" onClick={() => setMobileOpen(false)}>
+              <NeuButton
+                size="icon"
+                variant="ghost"
+                aria-label="Close portal menu"
+                onClick={() => setMobileOpen(false)}
+              >
                 <X className="h-4 w-4" />
               </NeuButton>
             </div>
@@ -159,16 +181,16 @@ export function PortalShell({
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <ThemeToggle />
               <NotificationBell roleOverride={role} />
-              <div className="hidden sm:flex items-center gap-2.5 neu-raised-sm rounded-[14px] px-3 py-1.5">
-                <div className="h-7 w-7 rounded-[10px] neu-inset-sm flex items-center justify-center text-xs font-bold text-[var(--qm-primary)]">
+              <div className="hidden sm:flex items-center gap-2.5 neu-raised-sm rounded-[14px] px-3 py-1.5 max-w-[180px] md:max-w-[220px]">
+                <div className="h-7 w-7 rounded-[10px] neu-inset-sm flex items-center justify-center text-xs font-bold text-[var(--qm-primary)] shrink-0">
                   {session?.name?.slice(0, 2).toUpperCase() ?? role.slice(0, 2)}
                 </div>
-                <div className="leading-tight">
-                  <p className="text-xs font-bold text-[var(--qm-text)]">{session?.name ?? role}</p>
-                  <p className="text-[10px] text-[var(--qm-text-muted)]">{session?.role}</p>
+                <div className="leading-tight min-w-0">
+                  <p className="text-xs font-bold text-[var(--qm-text)] truncate">{session?.name ?? role}</p>
+                  <p className="text-[10px] text-[var(--qm-text-muted)] truncate">{session?.role}</p>
                 </div>
               </div>
             </div>

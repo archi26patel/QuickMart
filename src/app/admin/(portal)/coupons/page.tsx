@@ -116,18 +116,18 @@ export default function AdminCouponsPage() {
         <form onSubmit={handleCreate} className="space-y-3.5">
           <NeuInput label="Coupon Code" placeholder="SAVE75" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} required />
           <NeuInput label="Description" placeholder="Flat ₹75 off orders ₹499+" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuSelect label="Discount Type" value={form.discountType} onChange={(e) => setForm({ ...form, discountType: e.target.value as 'FLAT' | 'PERCENTAGE' })}>
               <option value="FLAT">FLAT (₹)</option>
               <option value="PERCENTAGE">PERCENTAGE (%)</option>
             </NeuSelect>
             <NeuInput label="Discount Value" type="number" value={form.discountValue} onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput label="Min Order (₹)" type="number" value={form.minOrderAmount} onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })} required />
             <NeuInput label="Max Discount (₹)" type="number" value={form.maxDiscountAmount} onChange={(e) => setForm({ ...form, maxDiscountAmount: Number(e.target.value) })} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput label="Start Date" type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} required />
             <NeuInput label="End Date" type="date" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} required />
           </div>

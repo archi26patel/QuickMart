@@ -59,7 +59,7 @@ export default function SellerInventoryPage() {
             Adjust available stock safely (negative stock is blocked).
           </p>
         </div>
-        <div className="w-48">
+        <div className="w-full sm:w-48">
           <NeuSelect value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="ALL">All SKUs</option>
             <option value="LOW">Low Stock (≤12)</option>

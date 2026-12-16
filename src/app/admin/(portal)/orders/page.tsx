@@ -175,8 +175,8 @@ export default function AdminOrdersPage() {
                 <p className="text-xs font-bold uppercase text-[var(--qm-primary)] flex items-center gap-1.5">
                   <Truck className="h-4 w-4" /> Assign Delivery Partner
                 </p>
-                <div className="flex gap-2.5">
-                  <div className="flex-1">
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <div className="flex-1 min-w-0">
                     <NeuSelect
                       value={assignPartnerId}
                       onChange={(e) => setAssignPartnerId(e.target.value)}
@@ -188,7 +188,7 @@ export default function AdminOrdersPage() {
                       ))}
                     </NeuSelect>
                   </div>
-                  <NeuButton variant="primary" onClick={handleAssignRider}>
+                  <NeuButton variant="primary" onClick={handleAssignRider} className="shrink-0">
                     Assign
                   </NeuButton>
                 </div>

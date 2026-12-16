@@ -208,7 +208,7 @@ export default function AdminSellersPage() {
             onChange={(e) => setNewSeller({ ...newSeller, email: e.target.value })}
             required
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput
               label="City"
               value={newSeller.city}

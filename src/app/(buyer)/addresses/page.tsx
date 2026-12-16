@@ -149,7 +149,7 @@ export default function AddressesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {addresses.map((addr) => (
             <NeuCard key={addr.id} variant="raised-sm" padding="md" className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <NeuBadge tone={addr.isDefault ? 'primary' : 'neutral'}>{addr.label}</NeuBadge>
                   {addr.isDefault && <NeuBadge tone="success">DEFAULT</NeuBadge>}
@@ -190,7 +190,7 @@ export default function AddressesPage() {
         title={editingId ? 'Edit Address' : 'Add Delivery Address'}
       >
         <form onSubmit={handleSave} className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuSelect
               label="Label"
               value={form.label}
@@ -227,7 +227,7 @@ export default function AddressesPage() {
             value={form.line2}
             onChange={(e) => setForm({ ...form, line2: e.target.value })}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput
               label="City"
               value={form.city}

@@ -133,7 +133,7 @@ export function DemoLoginCard({
             </span>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-[var(--qm-border-subtle)] text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--qm-border-subtle)] text-xs">
             <Link href="/" className="text-[var(--qm-text-muted)] hover:text-[var(--qm-primary)] inline-flex items-center gap-1 font-semibold">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Storefront
             </Link>

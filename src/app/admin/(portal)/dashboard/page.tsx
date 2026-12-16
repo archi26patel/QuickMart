@@ -72,41 +72,41 @@ export default function AdminDashboardPage() {
       {/* Pending Action Alerts */}
       {(m.pendingSellerApprovals > 0 || m.pendingProductApprovals > 0 || m.pendingRefunds > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <NeuCard variant="raised-sm" padding="md" className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <NeuCard variant="raised-sm" padding="md" className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <AlertCircle className="h-5 w-5 text-amber-500 shrink-0" />
               <div>
                 <p className="text-sm font-bold">{m.pendingSellerApprovals} Pending Seller(s)</p>
                 <p className="text-xs text-[var(--qm-text-muted)]">Awaiting KYC approval</p>
               </div>
             </div>
-            <Link href="/admin/sellers">
+            <Link href="/admin/sellers" className="shrink-0">
               <NeuButton size="sm" variant="secondary">Review</NeuButton>
             </Link>
           </NeuCard>
 
-          <NeuCard variant="raised-sm" padding="md" className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <NeuCard variant="raised-sm" padding="md" className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <Package className="h-5 w-5 text-blue-500 shrink-0" />
               <div>
                 <p className="text-sm font-bold">{m.pendingProductApprovals} Pending Product(s)</p>
                 <p className="text-xs text-[var(--qm-text-muted)]">Awaiting catalog publish</p>
               </div>
             </div>
-            <Link href="/admin/products">
+            <Link href="/admin/products" className="shrink-0">
               <NeuButton size="sm" variant="secondary">Approve</NeuButton>
             </Link>
           </NeuCard>
 
-          <NeuCard variant="raised-sm" padding="md" className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <NeuCard variant="raised-sm" padding="md" className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <RefreshCcw className="h-5 w-5 text-rose-500 shrink-0" />
               <div>
                 <p className="text-sm font-bold">{m.pendingRefunds} Refund Request(s)</p>
                 <p className="text-xs text-[var(--qm-text-muted)]">Awaiting review</p>
               </div>
             </div>
-            <Link href="/admin/refunds">
+            <Link href="/admin/refunds" className="shrink-0">
               <NeuButton size="sm" variant="secondary">Process</NeuButton>
             </Link>
           </NeuCard>

@@ -129,7 +129,7 @@ export default function SellerOrdersPage() {
                       Customer: {order.customerName} · {formatDateTime(order.createdAt)}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <p className="text-xs text-[var(--qm-text-muted)]">Your Share</p>
                     <p className="text-lg font-extrabold text-[var(--qm-primary)]">
                       {formatINR(sellerSubtotal)}

@@ -3,7 +3,7 @@ import { QuickMartLogo } from '@/components/shared/Logo';
 
 export function BuyerFooter() {
   return (
-    <footer className="mt-16 pb-20 md:pb-10 border-t border-[var(--qm-border-subtle)] bg-[var(--qm-surface)]">
+    <footer className="mt-16 pb-24 md:pb-10 border-t border-[var(--qm-border-subtle)] bg-[var(--qm-surface)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         <div className="space-y-3">
           <QuickMartLogo href="/" subtitle="Quick Commerce" />

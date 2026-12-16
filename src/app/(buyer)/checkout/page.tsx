@@ -187,9 +187,9 @@ export default function CheckoutPage() {
         <div className="lg:col-span-8 space-y-6">
           {/* Step 1: Address */}
           <NeuCard variant="raised" padding="md" className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-extrabold text-[var(--qm-text)] flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[var(--qm-primary)]" /> 1. Delivery Address
+                <MapPin className="h-4 w-4 text-[var(--qm-primary)] shrink-0" /> 1. Delivery Address
               </h2>
               <NeuButton size="sm" variant="secondary" onClick={() => setAddModalOpen(true)}>
                 <Plus className="h-3.5 w-3.5" /> Add Address
@@ -284,9 +284,9 @@ export default function CheckoutPage() {
 
           {/* Step 3: Demo Payment */}
           <NeuCard variant="raised" padding="md" className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-extrabold text-[var(--qm-text)] flex items-center gap-2">
-                <CreditCard className="h-4 w-4 text-[var(--qm-primary)]" /> 3. Payment Method (Demo Simulation)
+                <CreditCard className="h-4 w-4 text-[var(--qm-primary)] shrink-0" /> 3. Payment Method (Demo Simulation)
               </h2>
               <NeuBadge tone="warning">DEMO ONLY</NeuBadge>
             </div>
@@ -319,7 +319,7 @@ export default function CheckoutPage() {
 
         {/* Order Summary */}
         <div className="lg:col-span-4">
-          <NeuCard variant="elevated" padding="md" className="space-y-4 sticky top-24">
+          <NeuCard variant="elevated" padding="md" className="space-y-4 lg:sticky lg:top-24">
             <h2 className="text-base font-extrabold text-[var(--qm-text)]">Order Summary</h2>
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {items.map(({ product, quantity, lineTotal }) => (
@@ -376,7 +376,7 @@ export default function CheckoutPage() {
         title="Add New Delivery Address"
       >
         <form onSubmit={handleSaveNewAddress} className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuSelect
               label="Label"
               value={newAddr.label}
@@ -410,7 +410,7 @@ export default function CheckoutPage() {
             value={newAddr.line1}
             onChange={(e) => setNewAddr({ ...newAddr, line1: e.target.value })}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput
               label="City"
               value={newAddr.city}

@@ -33,7 +33,7 @@ export default function BuyerHomePage() {
             <NeuSkeleton key={i} className="h-32 rounded-[20px]" />
           ))}
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <NeuSkeleton key={i} className="h-72 rounded-[20px]" />
           ))}
@@ -61,7 +61,7 @@ export default function BuyerHomePage() {
       {/* Hero Banner */}
       <section>
         <NeuCard variant="elevated" padding="lg" className="relative overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 neu-inset-sm rounded-full px-3.5 py-1.5 text-xs font-bold text-[var(--qm-primary)]">
                 <Clock className="h-3.5 w-3.5" />
@@ -95,7 +95,7 @@ export default function BuyerHomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+            <div className="lg:col-span-5 grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-3.5">
               <NeuCard variant="inset" padding="sm" className="space-y-1.5">
                 <span className="text-xs font-bold text-[var(--qm-primary)] uppercase">Coupon</span>
                 <p className="text-lg font-extrabold font-mono text-[var(--qm-text)]">QUICK50</p>
@@ -123,12 +123,12 @@ export default function BuyerHomePage() {
 
       {/* Featured Categories */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-extrabold text-[var(--qm-text)]">Shop by Category</h2>
             <p className="text-xs text-[var(--qm-text-muted)]">Explore all {categories.length} quick-commerce aisles</p>
           </div>
-          <Link href="/products" className="text-xs font-bold text-[var(--qm-primary)] hover:underline inline-flex items-center gap-1">
+          <Link href="/products" className="text-xs font-bold text-[var(--qm-primary)] hover:underline inline-flex items-center gap-1 shrink-0">
             View All <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -151,9 +151,9 @@ export default function BuyerHomePage() {
 
       {/* Best Deals */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="neu-inset-sm h-9 w-9 rounded-[12px] flex items-center justify-center text-rose-500">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="neu-inset-sm h-9 w-9 rounded-[12px] flex items-center justify-center text-rose-500 shrink-0">
               <Tag className="h-4 w-4" />
             </div>
             <div>
@@ -161,11 +161,11 @@ export default function BuyerHomePage() {
               <p className="text-xs text-[var(--qm-text-muted)]">Top price drops on everyday favorites</p>
             </div>
           </div>
-          <Link href="/products?sort=discount" className="text-xs font-bold text-[var(--qm-primary)] hover:underline">
+          <Link href="/products?sort=discount" className="text-xs font-bold text-[var(--qm-primary)] hover:underline shrink-0">
             All Deals →
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {deals.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -174,9 +174,9 @@ export default function BuyerHomePage() {
 
       {/* Trending Now */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="neu-inset-sm h-9 w-9 rounded-[12px] flex items-center justify-center text-amber-500">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="neu-inset-sm h-9 w-9 rounded-[12px] flex items-center justify-center text-amber-500 shrink-0">
               <Flame className="h-4 w-4" />
             </div>
             <div>
@@ -184,11 +184,11 @@ export default function BuyerHomePage() {
               <p className="text-xs text-[var(--qm-text-muted)]">Most reordered items in your neighborhood</p>
             </div>
           </div>
-          <Link href="/products?sort=rating" className="text-xs font-bold text-[var(--qm-primary)] hover:underline">
+          <Link href="/products?sort=rating" className="text-xs font-bold text-[var(--qm-primary)] hover:underline shrink-0">
             Explore →
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {trending.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -197,47 +197,47 @@ export default function BuyerHomePage() {
 
       {/* Promotional Split Banner */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <NeuCard variant="raised" padding="lg" className="flex items-center justify-between gap-4">
+        <NeuCard variant="raised" padding="lg" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-2">
             <NeuBadge tone="primary">FRESH15</NeuBadge>
             <h3 className="text-lg font-extrabold text-[var(--qm-text)]">15% Off Pantry &amp; Snacks</h3>
             <p className="text-xs text-[var(--qm-text-muted)]">
               Save up to ₹120 on orders ₹499+ using code <span className="font-mono font-bold">FRESH15</span>.
             </p>
-            <Link href="/products">
+            <Link href="/products" className="inline-block">
               <NeuButton size="sm" variant="secondary" className="mt-1">Order Now</NeuButton>
             </Link>
           </div>
-          <Sparkles className="h-14 w-14 text-[var(--qm-primary)] shrink-0 opacity-80" />
+          <Sparkles className="h-10 w-10 sm:h-14 sm:w-14 text-[var(--qm-primary)] shrink-0 opacity-80" />
         </NeuCard>
 
-        <NeuCard variant="raised" padding="lg" className="flex items-center justify-between gap-4">
+        <NeuCard variant="raised" padding="lg" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-2">
             <NeuBadge tone="info">SELL ON QUICKMART</NeuBadge>
             <h3 className="text-lg font-extrabold text-[var(--qm-text)]">Grow Your Neighborhood Store</h3>
             <p className="text-xs text-[var(--qm-text-muted)]">
               List products, manage inventory &amp; accept orders in real-time via the Seller Portal.
             </p>
-            <Link href="/seller/register">
+            <Link href="/seller/register" className="inline-block">
               <NeuButton size="sm" variant="default" className="mt-1">Become a Seller</NeuButton>
             </Link>
           </div>
-          <Store className="h-14 w-14 text-[var(--qm-info)] shrink-0 opacity-80" />
+          <Store className="h-10 w-10 sm:h-14 sm:w-14 text-[var(--qm-info)] shrink-0 opacity-80" />
         </NeuCard>
       </section>
 
       {/* Fresh Fruits & Vegetables */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-extrabold text-[var(--qm-text)]">Fresh Fruits &amp; Vegetables</h2>
             <p className="text-xs text-[var(--qm-text-muted)]">Hand-picked daily produce</p>
           </div>
-          <Link href="/categories/fruits-vegetables" className="text-xs font-bold text-[var(--qm-primary)] hover:underline">
+          <Link href="/categories/fruits-vegetables" className="text-xs font-bold text-[var(--qm-primary)] hover:underline shrink-0">
             View Aisle →
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {fruitsVeggies.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -246,16 +246,16 @@ export default function BuyerHomePage() {
 
       {/* Daily Essentials */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-extrabold text-[var(--qm-text)]">Daily Essentials &amp; Breakfast</h2>
             <p className="text-xs text-[var(--qm-text-muted)]">Milk, paneer, sourdough, grains &amp; oil</p>
           </div>
-          <Link href="/products" className="text-xs font-bold text-[var(--qm-primary)] hover:underline">
+          <Link href="/products" className="text-xs font-bold text-[var(--qm-primary)] hover:underline shrink-0">
             Browse All →
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {essentials.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -289,16 +289,16 @@ export default function BuyerHomePage() {
 
       {/* Popular & Frequently Bought */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-extrabold text-[var(--qm-text)]">Popular &amp; Recommended</h2>
             <p className="text-xs text-[var(--qm-text-muted)]">Customer favorites across all categories</p>
           </div>
-          <Link href="/products" className="text-xs font-bold text-[var(--qm-primary)] hover:underline">
+          <Link href="/products" className="text-xs font-bold text-[var(--qm-primary)] hover:underline shrink-0">
             Full Catalog →
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {popular.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

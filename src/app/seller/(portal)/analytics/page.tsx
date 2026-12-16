@@ -27,7 +27,7 @@ export default function SellerAnalyticsPage() {
             Live charts derived exclusively from your store&apos;s order items.
           </p>
         </div>
-        <div className="w-44">
+        <div className="w-full sm:w-44">
           <NeuSelect value={String(days)} onChange={(e) => setDays(Number(e.target.value))}>
             <option value="0">All Time</option>
             <option value="7">Last 7 Days</option>

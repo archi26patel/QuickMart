@@ -94,8 +94,8 @@ export default function SupportTicketsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="w-44">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <div className="w-full sm:w-44">
             <NeuSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="ALL">All Tickets</option>
               <option value="OPEN">Open</option>
@@ -105,7 +105,7 @@ export default function SupportTicketsPage() {
               <option value="CLOSED">Closed</option>
             </NeuSelect>
           </div>
-          <NeuButton variant="primary" onClick={() => setCreateOpen(true)}>
+          <NeuButton variant="primary" onClick={() => setCreateOpen(true)} className="w-full sm:w-auto">
             <Plus className="h-4 w-4" /> New Ticket
           </NeuButton>
         </div>
@@ -176,7 +176,7 @@ export default function SupportTicketsPage() {
             ))}
           </NeuSelect>
           <NeuInput label="Subject" value={newForm.subject} onChange={(e) => setNewForm({ ...newForm, subject: e.target.value })} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuSelect label="Category" value={newForm.category} onChange={(e) => setNewForm({ ...newForm, category: e.target.value as SupportTicket['category'] })}>
               <option value="DELIVERY_DELAY">Delivery Delay</option>
               <option value="MISSING_ITEM">Missing Item</option>
@@ -207,7 +207,7 @@ export default function SupportTicketsPage() {
       >
         {activeTicket && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <NeuSelect
                 label="Status"
                 value={activeTicket.status}
@@ -277,7 +277,7 @@ export default function SupportTicketsPage() {
                 onChange={(e) => setReplyText(e.target.value)}
                 required
               />
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
                   <input
                     type="checkbox"

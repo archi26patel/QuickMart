@@ -63,7 +63,7 @@ export function NeuTable<T>({
                   <th
                     key={col.key}
                     className={cn(
-                      'px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[var(--qm-text-muted)]',
+                      'px-3 lg:px-4 py-3 lg:py-3.5 text-[11px] font-bold uppercase tracking-wider text-[var(--qm-text-muted)]',
                       col.className
                     )}
                   >
@@ -85,7 +85,7 @@ export function NeuTable<T>({
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={cn('px-4 py-3.5 text-sm text-[var(--qm-text)]', col.className)}
+                      className={cn('px-3 lg:px-4 py-3 lg:py-3.5 text-sm text-[var(--qm-text)]', col.className)}
                     >
                       {col.render(row)}
                     </td>
@@ -110,10 +110,12 @@ export function NeuTable<T>({
             <div className="space-y-2">
               {columns.map((col) => (
                 <div key={col.key} className="flex items-start justify-between gap-3 text-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--qm-text-muted)] shrink-0 pt-0.5">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--qm-text-muted)] shrink-0 pt-0.5 max-w-[38%]">
                     {col.header}
                   </span>
-                  <div className="text-right text-[var(--qm-text)]">{col.render(row)}</div>
+                  <div className="min-w-0 flex-1 flex justify-end text-right text-[var(--qm-text)] break-words">
+                    {col.render(row)}
+                  </div>
                 </div>
               ))}
             </div>
@@ -123,7 +125,7 @@ export function NeuTable<T>({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-xs text-[var(--qm-text-muted)]">
             Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, data.length)} of{' '}
             {data.length}

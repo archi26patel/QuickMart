@@ -196,4 +196,68 @@ test.describe('QuickMart Unified Data Flow E2E Suite', () => {
     await expect(adminDrawer).toBeHidden();
     await expect(page).toHaveURL(/\/admin\/orders/);
   });
+
+  test('Mobile & Tablet Responsiveness: Zero overflow, collapsible filters, & adaptive portal drawers', async ({
+    page,
+  }) => {
+    const assertNoHorizontalOverflow = async () => {
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow).toBe(false);
+    };
+
+    // 1. Mobile (375x812) Storefront, Collapsible Filters & Invoice Modal
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await expect(page.getByRole('navigation', { name: /Mobile quick navigation/i })).toBeVisible();
+    await assertNoHorizontalOverflow();
+
+    await page.goto('/products');
+    const filtersBtn = page.getByRole('button', { name: /Filters/i });
+    await expect(filtersBtn).toBeVisible();
+    await expect(page.getByPlaceholder('Search name, brand...')).toBeHidden();
+    await filtersBtn.click();
+    await expect(page.getByPlaceholder('Search name, brand...')).toBeVisible();
+    await assertNoHorizontalOverflow();
+
+    await page.goto('/orders/ord_2');
+    await assertNoHorizontalOverflow();
+    await page.getByRole('button', { name: /Invoice/i }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await assertNoHorizontalOverflow();
+    await page.getByRole('button', { name: /Close modal/i }).click();
+
+    // Mobile Admin Portal Drawer & Responsive Card Table
+    await page.goto('/admin/login');
+    await page.getByRole('button', { name: /One-Click Demo Sign In/i }).click();
+    await expect(page).toHaveURL(/\/admin\/dashboard/);
+    await assertNoHorizontalOverflow();
+
+    await page.getByRole('button', { name: /Open portal menu/i }).click();
+    const portalDrawer = page.getByRole('dialog', { name: /Super Admin menu/i });
+    await expect(portalDrawer).toBeVisible();
+    await portalDrawer.getByRole('link', { name: 'Orders' }).click();
+    await expect(page).toHaveURL(/\/admin\/orders/);
+    await assertNoHorizontalOverflow();
+
+    // 2. Tablet (768x1024) Single-Row Storefront Header & Admin Table
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/');
+    await assertNoHorizontalOverflow();
+    const logoBox = await page.locator('header a').first().boundingBox();
+    const cartBox = await page.getByRole('button', { name: /Open shopping cart/i }).boundingBox();
+    expect(logoBox).not.toBeNull();
+    expect(cartBox).not.toBeNull();
+    expect(Math.abs(logoBox!.y - cartBox!.y)).toBeLessThan(30);
+
+    await page.goto('/products');
+    await expect(page.getByRole('button', { name: /Filters/i })).toBeVisible();
+    await assertNoHorizontalOverflow();
+
+    await page.goto('/admin/orders');
+    await expect(page.getByRole('button', { name: /Open portal menu/i })).toBeVisible();
+    await expect(page.locator('table')).toBeVisible();
+    await assertNoHorizontalOverflow();
+  });
 });

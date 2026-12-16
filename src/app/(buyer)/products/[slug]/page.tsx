@@ -98,7 +98,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className="space-y-10">
-      <div className="flex items-center gap-2 text-xs font-semibold text-[var(--qm-text-muted)]">
+      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--qm-text-muted)]">
         <Link href="/products" className="hover:text-[var(--qm-primary)] inline-flex items-center gap-1">
           <ArrowLeft className="h-3.5 w-3.5" /> Products
         </Link>
@@ -285,7 +285,7 @@ export default function ProductDetailPage() {
             <div className="space-y-3">
               {reviews.map((r) => (
                 <NeuCard key={r.id} variant="raised-sm" padding="md" className="space-y-1.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-bold text-[var(--qm-text)]">{r.title}</p>
                     <NeuBadge tone="warning">★ {r.rating}</NeuBadge>
                   </div>
@@ -348,7 +348,7 @@ export default function ProductDetailPage() {
       {related.length > 0 && (
         <section className="space-y-4">
           <h2 className="text-xl font-extrabold text-[var(--qm-text)]">Related Products</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

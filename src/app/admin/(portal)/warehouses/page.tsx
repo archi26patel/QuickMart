@@ -178,17 +178,17 @@ export default function AdminWarehousesPage() {
         title={editing ? 'Edit Warehouse' : 'Create Dark Store'}
       >
         <form onSubmit={handleSave} className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             <NeuInput label="Code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput label="City" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} required />
             <NeuInput label="Manager Name" value={form.managerName} onChange={(e) => setForm({ ...form, managerName: e.target.value })} required />
           </div>
           <NeuInput label="Address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} required />
           <NeuInput label="Served Pincodes (comma separated)" value={form.pincodes} onChange={(e) => setForm({ ...form, pincodes: e.target.value })} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <NeuInput label="Capacity (Units)" type="number" value={form.capacityUnits} onChange={(e) => setForm({ ...form, capacityUnits: Number(e.target.value) })} required />
             <NeuSelect label="Status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as 'ACTIVE' | 'INACTIVE' })}>
               <option value="ACTIVE">ACTIVE</option>

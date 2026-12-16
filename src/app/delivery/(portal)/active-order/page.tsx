@@ -95,7 +95,7 @@ export default function DeliveryActiveOrderPage() {
           </p>
         </div>
 
-        <div className="flex items-center justify-between text-sm pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm pt-1">
           <span className="text-[var(--qm-text-muted)]">
             {activeOrder.items.length} item(s) · Payment:
           </span>
@@ -153,9 +153,9 @@ export default function DeliveryActiveOrderPage() {
 
         {activeOrder.status === 'OUT_FOR_DELIVERY' && (
           <form onSubmit={handleCompleteWithOtp} className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-[var(--qm-primary)]" /> Step 3: Demo OTP Verification
+                <KeyRound className="h-4 w-4 text-[var(--qm-primary)] shrink-0" /> Step 3: Demo OTP Verification
               </h3>
               <NeuBadge tone="info">Demo OTP: {activeOrder.deliveryOtpDemo}</NeuBadge>
             </div>
